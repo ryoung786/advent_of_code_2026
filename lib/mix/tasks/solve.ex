@@ -1,12 +1,10 @@
 defmodule Mix.Tasks.Solve do
+  @moduledoc "example: mix solve 12a OR mix solve 3"
+
   use Mix.Task
 
   def run([daypart | _] = _args) do
-    {day, part} = daypart |> String.graphemes() |> Enum.split(-1)
-    day = Enum.join(day) |> String.to_integer()
-    part = Enum.join(part)
-
-    module = get_module(day)
+    {module, part} = parse(daypart)
 
     case part do
       "a" ->
@@ -21,18 +19,18 @@ defmodule Mix.Tasks.Solve do
     end
   end
 
-  defp get_module(day) do
-    day = String.pad_leading("#{day}", 2, "0")
-    String.to_existing_atom("Elixir.Day#{day}")
+  defp parse(arg) do
+    [_, day, part] = Regex.run(~r/([0-9]+)([ab]?)/, arg)
+
+    day = String.pad_leading(day, 2, "0")
+    module = String.to_existing_atom("Elixir.Day#{day}")
+
+    {module, part}
   end
 
   defp copy(term) do
     text =
-      if is_binary(term) do
-        term
-      else
-        inspect(term, limit: :infinity, pretty: true)
-      end
+      if is_binary(term), do: term, else: inspect(term, limit: :infinity, pretty: true)
 
     port = Port.open({:spawn, "pbcopy"}, [])
     true = Port.command(port, text)

@@ -5,6 +5,7 @@ defmodule Input do
   def read_file(f) do
     Path.join(:code.priv_dir(:aoc), f)
     |> File.read!()
+    |> String.trim()
   end
 
   def list_to_string(lst) when is_list(lst) do
