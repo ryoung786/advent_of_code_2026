@@ -13,9 +13,29 @@ defmodule Day05 do
 
   def b(input \\ @input) do
     input
+    |> String.split(" ", trim: true)
+    |> p2(MapSet.new(), [0])
+    |> Enum.uniq()
+    |> Enum.sum()
+  end
+
+  def p2(_btns, seen, []), do: seen
+
+  def p2(btns, seen, [disp | rest]) do
+    if disp in seen do
+      p2(btns, seen, rest)
+    else
+      next = Enum.map(btns, &eval_with_clamp(disp, &1))
+      p2(btns, MapSet.put(seen, disp), next ++ rest)
+    end
   end
 
   def test, do: "[9] [*9] [/2] [1->9] [oct] [bksp]"
+
+  def eval_with_clamp(disp, btn) do
+    val = eval(disp, [btn])
+    if val > 9999, do: disp, else: val
+  end
 
   def eval(display, []), do: display
 
